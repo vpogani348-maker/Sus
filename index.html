@@ -283,22 +283,36 @@ details[open] summary::after{content:"−"}
 details>div{padding-bottom:12px}
 
 /* tod */
-.wheel{position:relative;width:min(88vw,400px,52vh);aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.wheel .disc{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#2d2140 0%,#16111e 70%);box-shadow:inset 0 0 0 3px var(--line),0 20px 50px rgba(0,0,0,.5)}
-.bottle{position:absolute;left:50%;top:50%;width:15%;height:35%;margin:-17.5% 0 0 -7.5%;transform-origin:50% 50%;cursor:grab}
+.hd:has(+ .spin-room) h1{font-size:clamp(14px,3.8vw,16px);white-space:normal;text-wrap:balance}
+.spin-room+.ft>.btn:not(:only-child){padding-inline:6px;font-size:clamp(13px,3.6vw,15px);gap:5px}
+.spin-room{padding:10px 0 14px;display:flex;flex-direction:column;background:radial-gradient(ellipse 78% 54% at 50% 46%,#442064 0%,#231333 53%,transparent 90%)}
+.spin-room .olr{margin-inline:16px;flex:none}
+.wheel{position:relative;isolation:isolate;width:min(100%,500px,max(320px,61vh));aspect-ratio:1;flex:none;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.wheel:active{cursor:grabbing}
+.wheel>*{position:absolute;pointer-events:none}
+.spin-table,.spin-plane{inset:0;width:100%;height:100%}
+.spin-plane{transform:scaleY(var(--tilt))}
+.bottle{position:absolute;left:42%;top:27%;width:16%;height:46%;transform-origin:center}
 .bottle svg{width:100%;height:100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
-.seat{position:absolute;width:var(--sz);margin:calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);display:flex;flex-direction:column;align-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.seat svg{width:var(--sz);height:var(--sz)}
-.seat span{font-size:14px;font-weight:700;max-width:calc(var(--sz) + 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(13,10,18,.7);border-radius:8px;padding:0 6px;margin-top:-4px}
-.seat.hit{transform:scale(1.28);z-index:2}
-.seat.hit span{background:var(--acc);color:#fff}
-.seat.dim{opacity:.45}
-.seat.ask{transform:scale(1.12);z-index:2}
-.seat.ask span{background:var(--acc2);color:#fff}
+.wheel canvas{inset:18%;width:64%;height:64%}
+.wheel.modeled .bottle{opacity:0}
+.wheel:has(.seat.hit) .routes{display:inline}
+.routes{display:none}
+.seat{display:flex;flex-direction:column;align-items:center;width:var(--size);transform:translate(-50%,-42%);transition:filter .2s}
+.seat.far{flex-direction:column-reverse;transform:translate(-50%,-58%)}
+.seat svg{width:100%;overflow:visible}
+.wheel.crowded .seat span{padding-inline:3px;font-size:11px}
+.seat span{max-width:var(--label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font:800 clamp(13px,3.7vw,16px)/1.4 var(--fb);border-radius:12px;padding:1px 7px;background:#21172f;border:1px solid #ffffff30;box-shadow:0 3px 6px #08041266}
+.seat.hit,.seat.ask{z-index:2}
+.seat.hit{--role:var(--acc)}
+.seat.ask{--role:var(--acc2)}
+.seat:is(.hit,.ask) svg{filter:drop-shadow(0 0 7px var(--role))}
+.seat:is(.hit,.ask) span{background:var(--role);border-color:#ffffff80}
+.seat.dim{filter:brightness(.72) saturate(.74)}
+.spinhint{flex:none;min-height:66px;text-align:center;color:var(--ink);margin:0 12px auto;font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .spinhint .sres{display:block;font:800 20px var(--fd);color:var(--ink)}
 .spinhint .sask{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--acc2);color:#fff;font:800 15px var(--fd)}
-.spinhint .slg{display:block;margin-top:6px;font-size:14px;color:var(--mut)}
-.spinhint{text-align:center;color:var(--mut);margin:22px 0 0;font-size:15px}
+.spinhint .slg{display:block;margin-top:6px;font-size:14px;font-weight:500;color:var(--mut)}
 .pick2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .pick2 button{min-height:200px;border:0;border-radius:28px;font:900 clamp(20px,6vw,26px)/1.1 var(--fd);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
 .pick2 button:active{transform:scale(.94)}
@@ -1828,9 +1842,169 @@ function pool(g){const ty=g.ty,bank=ty==='t'?C.truths:C.dares,f=g.f,out=[];
  Object.keys(bank).forEach(k=>{if(f.c!=='all'&&f.c!==k)return;f.lv.forEach(l=>(bank[k][l]||[]).forEach((_,i)=>out.push(`${ty}.${k}.${l}.${i}`)))});
  if(f.c==='all')out.push(...myIds(ty));return out.filter(id=>!g.used.includes(id))}
 function suggest(g,avoid){const p=pool(g);let c=p.filter(id=>!(avoid||[]).includes(id));if(c.length<3)c=p;return shuf(c).slice(0,3)}
-const seatHTML=(g,ids)=>{const n=ids.length,sz=n<=6?64:n<=10?52:44;return ids.map((id,i)=>{const a=(i*360/n-90)*Math.PI/180,R=40;return `<div class="seat ${g.ans===id?'hit':g.ask===id&&g.ans?'ask':g.ans?'dim':''}" style="--sz:${sz}px;left:${(50+R*Math.cos(a)).toFixed(2)}%;top:${(50+R*Math.sin(a)).toFixed(2)}%">${av(P(id))}<span>${nm(id)}</span></div>`}).join('')};
-GS.spin=g=>`<div class="scr">${todHdr()}<div class="mn">${lrHTML(g)}<div class="wheel" id="wh"><div class="disc"></div>${seatHTML(g,g.pl)}<div class="bottle" id="bt" style="transform:rotate(${g.rot}deg)">${BOTTLE}</div></div><p class="spinhint" id="sh">${g.ans?`<b class="sres">${t('answers',nm(g.ans))}</b>${g.ask?`<span class="sask">${t('asksT',nm(g.ask))}</span>`:''}`:`${t('spinHint')}<small class="slg">${t('spinLegend')}</small>`}</p></div><div class="ft">${g.ans?`<button class="btn" data-a="spin">${IC.refresh}${t('spin')}</button><button class="btn p" data-a="toAsker">${t('cont')}</button>`:`<button class="btn p" data-a="spin" id="spb">${t('spin')}</button>`}</div></div>`;
-POST.spin=()=>{const wh=$('#wh');let sx=0,sy=0,st=0;
+// Orthographic camera. The table, seats and bottle share a 1000-unit world.
+const TILT=.77, RAD=Math.PI/180;
+function spinTable(g){
+ const marks=g.pl.map((id,i)=>`<g transform="rotate(${i*360/g.pl.length})">
+  <path d="M0 -313l10 14 -10 14 -10 -14Z" fill="${COL[P(id).c]}" stroke="#fff6" stroke-width="2"/>
+  <path d="M-19 -298h-22m60 0h22" stroke="#f5d8ff77" stroke-width="3" stroke-linecap="round"/>
+ </g>`).join('');
+ // Connect the actual ends to their seats, including an off-axis asker for odd counts.
+ const routes=g.ans?[g.ans,g.ask].map((id,i)=>{
+  const a=(g.rot+180*i)*RAD,b=g.pl.indexOf(id)*360/g.pl.length*RAD;
+  const point=(angle,r)=>`${r*Math.sin(angle)} ${-r*Math.cos(angle)}`;
+  return `<g stroke="${i?'#ac95ff':'#ff7396'}" fill="none" stroke-linecap="round">
+   <path d="M${point(a,178)} Q${point(a,270)} ${point(b,298)} L${point(b,386)}" stroke-width="9" stroke-dasharray="3 15"/>
+   <path transform="rotate(${b/RAD})" d="M-17 -345l17 -16 17 16" stroke-width="9"/></g>`
+ }).join(''):'';
+ return `<svg aria-hidden="true" class="spin-table" viewBox="-500 -500 1000 1000">
+ <defs>
+  <radialGradient id="felt" cx=".36" cy=".24" r=".8"><stop stop-color="#6747af"/><stop offset=".65" stop-color="#442b80"/><stop offset=".94" stop-color="#34205f"/><stop offset="1" stop-color="#1c103d"/></radialGradient>
+  <linearGradient id="lip" x2=".35" y2="1"><stop stop-color="#fff0cf"/><stop offset=".18" stop-color="#ea9b66"/><stop offset=".52" stop-color="#763c56"/><stop offset=".78" stop-color="#f1a072"/><stop offset="1" stop-color="#ffddb2"/></linearGradient>
+  <linearGradient id="rail"><stop stop-color="#251536"/><stop offset=".18" stop-color="#613569"/><stop offset=".37" stop-color="#392045"/><stop offset=".78" stop-color="#1c0f32"/><stop offset="1" stop-color="#432054"/></linearGradient>
+  <radialGradient id="floor"><stop stop-color="#060213"/><stop offset=".72" stop-color="#090512" stop-opacity=".82"/><stop offset="1" stop-color="#120920" stop-opacity="0"/></radialGradient>
+  <radialGradient id="toy" cx=".32" cy=".21" r=".78"><stop stop-color="white" stop-opacity=".28"/><stop offset=".44" stop-color="white" stop-opacity="0"/><stop offset=".85" stop-color="#200833" stop-opacity=".24"/><stop offset=".96" stop-color="#250632" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".32"/></radialGradient>
+  <path id="spark" d="M0 -13Q1 0 10 0Q1 1 0 13Q-1 1 -10 0Q-1 0 0 -13"/>
+ </defs>
+ <g fill="#dbb9ff" opacity=".62"><use href="#spark" x="-355" y="-300"/><use href="#spark" x="394" y="239"/><use href="#spark" x="305" y="-341"/><use href="#spark" x="-293" y="315"/>
+ <circle cx="-314" cy="-339" r="4"/><circle cx="355" cy="-293" r="5"/><circle cx="315" cy="315" r="4"/><circle cx="-365" cy="252" r="5"/></g>
+ <g transform="scale(1 ${TILT})">
+  <circle cy="88" r="414" fill="url(#floor)"/>
+  <path d="M-352 0v48a352 352 0 0 0 704 0V0Z" fill="url(#rail)" stroke="#130c22" stroke-width="5"/>
+  <path d="M-350 32a350 350 0 0 0 700 0" fill="none" stroke="#ed88aa" stroke-opacity=".6" stroke-width="5"/>
+  <circle r="353" fill="url(#lip)"/><circle r="343" fill="url(#rail)"/>
+  <circle r="328" fill="url(#felt)" stroke="url(#lip)" stroke-width="4"/>
+  <g fill="none" stroke="#e6c1ff"><circle r="270" opacity=".34" stroke-width="2"/><circle r="258" opacity=".28" stroke-width="5" stroke-dasharray="2 15"/>
+  <circle r="105" opacity=".14" stroke-width="3"/><circle r="98" opacity=".14" stroke-width="2"/></g>
+  ${marks}<g class="routes">${routes}</g>
+ </g></svg>`
+}
+function figurine(p){
+ const color=COL[p.c],shape=BODY[(p.a||0)%4];
+ return `<svg viewBox="0 0 100 114" aria-hidden="true" fill="${color}">
+  <ellipse cx="50" cy="104" rx="42" ry="9" fill="#0a041a" opacity=".54"/>
+  <g stroke="#1a0b29" stroke-width="2">
+   <ellipse cx="31" cy="97" rx="16" ry="10"/><ellipse cx="69" cy="97" rx="16" ry="10"/>
+   <ellipse cx="50" cy="77" rx="30" ry="21"/>
+  </g>
+  <g fill="url(#toy)"><ellipse cx="31" cy="97" rx="16" ry="10"/><ellipse cx="69" cy="97" rx="16" ry="10"/><ellipse cx="50" cy="77" rx="30" ry="21"/></g>
+  <g transform="translate(0 -6)">${avInner(p)}<path d="${shape}" fill="url(#toy)" stroke="#ffffff47" stroke-width="1.5"/></g>
+  <circle cx="15" cy="76" r="10"/><circle cx="85" cy="76" r="10"/>
+  <g fill="url(#toy)"><circle cx="15" cy="76" r="10"/><circle cx="85" cy="76" r="10"/></g>
+ </svg>`
+}
+const seatHTML=(g,ids)=>ids.map((id,i)=>{
+ const n=ids.length,a=(i*360/n-90)*RAD,x=50+41*Math.cos(a),y=50+41*TILT*Math.sin(a);
+ const size=Math.min(16.6,123/n),label=Math.min(2*Math.min(x,100-x)-1,Math.min(25,188/n));
+ return `<div class="seat ${y<47?'far':''} ${g.ans===id?'hit':g.ask===id&&g.ans?'ask':g.ans?'dim':''}" style="--size:${size}%;--label:${label/size*100}%;left:${x}%;top:${y}%">${figurine(P(id))}<span>${nm(id)}</span></div>`
+}).join('');
+// Project a solid of revolution. In screen space each cross section is an
+// ellipse whose short axis depends on how far the bottle points at the viewer.
+function drawBottle(ctx,cos,sin,lift){
+ const rise=Math.sqrt(1-TILT*TILT),depth=rise*cos,len=Math.hypot(sin,TILT*cos);
+ const scale=ctx.canvas.width/640;
+ ctx.setTransform(scale,0,0,scale,320*scale,320*scale);
+ ctx.clearRect(-320,-320,640,640);
+ ctx.save();
+ ctx.translate(17+lift*.18,44+lift*.35);
+ ctx.scale(1,TILT);ctx.rotate(Math.atan2(sin,cos));ctx.scale(119+lift*.3,278);
+ const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+ shade.addColorStop(0,'rgba(6,0,26,'+(.83-lift*.006)+')');shade.addColorStop(1,'rgba(8,1,26,0)');
+ ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ ctx.translate(0,-rise*lift);
+ ctx.rotate(Math.atan2(sin,TILT*cos));ctx.scale(.94,.94);
+ const glass=['#781037','#db154a','#ff3260','#ff7790','#ff3d68','#ee1447','#940b44','#ff5a80'];
+ const foil=['#793747','#ff9955','#ffefb0','#fff9d8','#ffc267','#e87c38','#af4536','#ffc678'];
+ const paper=['#aa7693','#ffd6d7','#fff8e9','#fffdf7','#fff8f2','#ffece6','#d59daf','#ffe0e7'];
+ const light=.34-.14*sin+.09*cos;
+ function paint(r,colors){
+  const grad=ctx.createLinearGradient(-r,0,r,0);
+  [0,.08,light*.7,light,light+.13,.74,.95,1].forEach((v,i)=>grad.addColorStop(v,colors[i]));
+  return grad
+ }
+ function ring(y,r,from,to,back=false){
+  ctx.ellipse(0,y*len,r,r*Math.abs(depth),0,from,to,back)
+ }
+ function disc(y,r,color){
+  ctx.beginPath();ring(y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()
+ }
+ // Draw connected rings from far to near, including the visible end face.
+ function surface(profile,colors){
+  const points=depth<0?profile.slice().reverse():profile;
+  for(let i=1;i<points.length;i++){
+   const [y,r]=points[i-1],[z,s]=points[i];
+   ctx.beginPath();ring(y,r,Math.PI,2*Math.PI,depth<0);
+   ring(z,s,0,Math.PI,depth<0);ctx.closePath();
+   ctx.fillStyle=paint(Math.max(r,s),colors);ctx.fill();
+   ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.stroke()
+  }
+ }
+ surface([[-187,30],[-107,32],[-92,36],[-64,61],[-50,68],[-32,70],[196,70],[211,65],[216,59]],glass);
+ if(depth>0){
+  disc(216,59,'#880c40');disc(216,50,'#e72b58');disc(216,43,'#aa0f42');disc(216,34,'#7d123c')
+ }
+ // Map the label and highlights to the near half of the cylinder.
+ function point(y,r,f){return [r*Math.sin(f),y*len-depth*r*Math.cos(f)]}
+ function stripe(y,r,start,end,width,color){
+  ctx.beginPath();
+  for(let i=0;i<=24;i++)ctx.lineTo(...point(y,r,start+(end-start)*i/24));
+  ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
+ }
+ ctx.lineCap='round';ctx.lineJoin='round';
+ stripe(192,68,-1.45,1.45,5,'#ff8da4');
+ stripe(-146,31,-1.45,1.45,12,'#ffcb78');
+ const shine=Math.asin(light*2-1);
+ for(const [y,z,r] of [[-134,-105,30],[-31,10,69],[141,175,69]]){
+  ctx.beginPath();ctx.moveTo(...point(y,r,shine));ctx.lineTo(...point(z,r,shine));
+  ctx.strokeStyle='#ffffffa6';ctx.lineWidth=r*.15;ctx.stroke()
+ }
+ stripe(-55,63,shine-.23,shine+.14,9,'#fff9');
+ // The label conforms to the same curved surface on both sides.
+ ctx.beginPath();
+ for(let i=-24;i<=24;i++)ctx.lineTo(...point(28,70,i*Math.PI/48));
+ for(let i=24;i>=-24;i--)ctx.lineTo(...point(125,70,i*Math.PI/48));
+ ctx.closePath();ctx.fillStyle=paint(70,paper);ctx.fill();
+ for(const y of [36,117])stripe(y,70,-1.55,1.55,4,'#e79159');
+ const SStroke=[[12,-19],[-6,-19],[-12,-13],[-12,-6],[-6,0],[6,0],[12,6],[12,13],[6,19],[-12,19]];
+ const UStroke=[[-12,-19],[-12,12],[-6,19],[6,19],[12,12],[12,-19]];
+ for(const offset of [-40,0,40]){
+  ctx.beginPath();
+  for(const [x,y] of offset?SStroke:UStroke)ctx.lineTo(...point(76+y,70,(x+offset)/70));
+  ctx.strokeStyle='#c51449';ctx.lineWidth=11;ctx.stroke()
+ }
+ surface([[-222,32],[-219,37],[-184,37],[-180,34]],foil);
+ for(let i=-6;i<=6;i++){
+  ctx.beginPath();ctx.moveTo(...point(-213,37,i*.23));ctx.lineTo(...point(-190,37,i*.23));
+  ctx.strokeStyle='#79303088';ctx.lineWidth=3;ctx.stroke()
+ }
+ if(depth<0){disc(-222,32,'#fff3ca');disc(-222,26,'#ffa444');disc(-222,21,'#ffd481')}
+}
+function mountBottle(wh,rot){
+ const bt=wh.querySelector('#bt'),canvas=wh.querySelector('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx||!window.DOMMatrixReadOnly)return; // keep the inline SVG
+ canvas.width=canvas.height=Math.min(640,Math.ceil(wh.clientWidth*.64*devicePixelRatio));
+ let frame;
+ function draw(lift){
+  const m=new DOMMatrixReadOnly(getComputedStyle(bt).transform);
+  drawBottle(ctx,m.a,m.b,lift)
+ }
+ drawBottle(ctx,Math.cos(rot*RAD),Math.sin(rot*RAD),0);wh.classList.add('modeled');
+ // Sample the actual CSS transition, including the host replay. No idle loop.
+ bt.playLift=dur=>{
+  cancelAnimationFrame(frame);
+  if(!dur){draw(0);return}
+  const start=performance.now();
+  function tick(now){
+   const t=Math.max(0,Math.min(1,(now-start)/dur));
+   draw(83*Math.sin(Math.PI*Math.pow(t,.57))**2);
+   if(t<1)frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ };
+ CLEAN.push(()=>cancelAnimationFrame(frame))
+}
+GS.spin=g=>`<div class="scr">${todHdr()}<div class="mn spin-room">${lrHTML(g)}<div class="wheel ${g.pl.length>9?'crowded':''}" id="wh" style="--tilt:${TILT}">${spinTable(g)}<div class="spin-plane"><div class="bottle" id="bt" style="transform:rotate(${g.rot}deg)">${BOTTLE}</div></div><canvas aria-hidden="true"></canvas>${seatHTML(g,g.pl)}</div><p class="spinhint" id="sh">${g.ans?`<b class="sres">${t('answers',nm(g.ans))}</b>${g.ask?`<span class="sask">${t('asksT',nm(g.ask))}</span>`:''}`:`${t('spinHint')}<small class="slg">${t('spinLegend')}</small>`}</p></div><div class="ft">${g.ans?`<button class="btn" data-a="spin">${IC.refresh}${t('spin')}</button><button class="btn p" data-a="toAsker">${t('cont')}</button>`:`<button class="btn p" data-a="spin" id="spb">${t('spin')}</button>`}</div></div>`;
+POST.spin=g=>{const wh=$('#wh');mountBottle(wh,g.rot);let sx=0,sy=0,st=0;
  wh.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=performance.now()});
  wh.addEventListener('pointerup',e=>{const d=Math.hypot(e.clientX-sx,e.clientY-sy),dt=Math.max(1,performance.now()-st);doSpin(d>24?Math.min(2,d/dt):.6)})};
 A.spin=()=>doSpin(1);
@@ -1838,7 +2012,7 @@ function doSpin(power){if(ON.role==='c'&&S.game)return CA.spin();const g=S.game;
  const cur=g.rot,target=i*360/n,jit=(Math.random()-.5)*(180/n)*.7,rot=cur+((target-(cur%360)+720)%360)+360*(4+Math.round(power*2))+jit,dur=RM?0:3600;
  const bot=(target+jit+180+360)%360,dA=k=>{const x=Math.abs(k*360/n-bot)%360;return Math.min(x,360-x)};let j=-1;for(let k=0;k<n;k++){if(k!==i&&(j<0||dA(k)<dA(j)))j=k}
  g.ans=null;g.ask=null;$$('.seat').forEach(s=>s.classList.remove('hit','dim','ask'));const sh=$('#sh');if(sh)sh.textContent=t('spinHint');
- $$('.ft .btn').forEach(b=>{b.disabled=true});if(g.onl){g.tk=(g.tk||0)+1;g.spinTo=rot;save()}const bt=$('#bt');bt.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.12,.75,.16,1)`;void bt.offsetWidth;bt.style.transform=`rotate(${rot}deg)`;
+ $$('.ft .btn').forEach(b=>{b.disabled=true});if(g.onl){g.tk=(g.tk||0)+1;g.spinTo=rot;save()}const bt=$('#bt');bt.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.12,.75,.16,1)`;void bt.offsetWidth;bt.style.transform=`rotate(${rot}deg)`;bt.playLift?.(dur);
  if(!RM){let tt=0;for(let k=0;k<22;k++){tt+=40+k*k*0.55;if(tt>dur-100)break;T(()=>SFX.tick(),tt)}}
  T(()=>{SPIN=false;g.rot=rot;g.ans=ids[i];g.ask=ids[j];g.last=ids[i];save();SFX.pop();vib(60);render()},dur+120);
  CLEAN.push(()=>{SPIN=false})}
@@ -2339,7 +2513,7 @@ app.addEventListener('toggle',e=>{if(e.target&&e.target.id==='chd')ON.chOpen=e.t
 const _postSpin=POST.spin;
 POST.spin=g=>{_postSpin(g);if(ON.role!=='c'||!g.onl)return;const key=g.tk+':'+g.spinTo;if(g.spinTo==null||g.ans){ON.spun=key;return}if(ON.spun===key)return;ON.spun=key;
  const bt=$('#bt');if(!bt)return;const dur=RM?0:3600;bt.style.transition='none';bt.style.transform=`rotate(${g.rot}deg)`;void bt.offsetWidth;
- bt.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.12,.75,.16,1)`;bt.style.transform=`rotate(${g.spinTo}deg)`;$$('.ft .btn').forEach(b=>{b.disabled=true});
+ bt.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.12,.75,.16,1)`;bt.style.transform=`rotate(${g.spinTo}deg)`;bt.playLift?.(dur);$$('.ft .btn').forEach(b=>{b.disabled=true});
  if(!RM){let tt=0;for(let k=0;k<22;k++){tt+=40+k*k*0.55;if(tt>dur-100)break;T(()=>SFX.tick(),tt)}}};
 
 
