@@ -436,6 +436,12 @@ details.ochat summary::-webkit-details-marker{display:none}details.ochat summary
 .olr div{display:flex;flex-direction:column;min-width:0}.olr b{font-size:14px;color:var(--mut)}.olr span{font-weight:700;font-size:16px;word-break:break-word}
 .mn:has(.ochat) .ring{width:min(34vw,132px)}.mn:has(.ochat) .ring .num{font-size:30px}.mn:has(.ochat) .ring .num small{display:none}.mn:has(.ochat) .start .av,.mn:has(.ochat) .start>svg{width:56px;height:56px}
 
+.ft.ow.col{flex-direction:column;align-items:stretch;gap:6px}.ft.ow.col .owt{padding:6px 0 0}
+.opl em.old{background:#ffcf3d;color:#1a1020;font-style:normal}
+.opl em.old{padding:2px 8px;border-radius:999px}
+
+.ft.ow.col .btn{flex:none;height:auto;min-height:48px;padding:10px 16px}.opl.oldp{grid-column:1/-1}
+
 </style>
 </head>
 <body>
@@ -1865,7 +1871,7 @@ A.useCard=id=>{const it=item(id);if(!it)return;showCard({id,x:it.x,tm:it.tm,ty:S
 A.ownShow=()=>{const x=(($('#ownx')||{}).value||'').trim();if(!x)return toast(t('empty'));S.game.ownx='';showCard({id:null,x,tm:null,ty:S.game.ty})};
 A.sayIt=()=>{const g=S.game;showCard({id:null,x:t('saidAloud',P(g.ask).n),tm:null,ty:g.ty})};
 GS.show=g=>{const c=g.card,T2=c.ty==='t';
- return `<div class="scr">${todHdr()}<div class="mn">${g.forced?`<div class="forced">${t('forced')}</div>`:''}<div class="bigc ${T2?'t':'d'}"><div class="k">${T2?IC.truth:IC.dare}${T2?t('truth'):t('dare')}</div><p>${esc(c.x)}</p><div class="for">${t('forTxt',nm(g.ans))}</div>${g.tm?tmHTML(g,true):''}</div>${todAnsHTML(g)}</div><div class="ft">${g.forced?'':`<button class="btn" data-a="skip">${t('skip')}</button>`}<button class="btn p" data-a="did">${IC.check}${t('did')}</button></div></div>`};
+ return `<div class="scr">${todHdr()}<div class="mn">${g.forced?`<div class="forced">${t('forced')}</div>`:''}<div class="bigc ${T2?'t':'d'}"><div class="k">${T2?IC.truth:IC.dare}${T2?t('truth'):t('dare')}</div><p>${esc(c.x)}</p><div class="for">${t('forTxt',nm(g.ans))}</div>${g.tm?tmHTML(g,true):''}</div>${todAnsHTML(g)}</div>${showFt(g)}</div>`};
 A.did=()=>{const g=S.game,p=P(g.ans),lx=didX(g);if(lx===false)return;{const sc=scOf('tod');sc[g.ans]=(sc[g.ans]||0)+1}g.lr={k:g.ck,who:g.ans,res:'d',ty:g.card&&g.card.ty,x:lx||undefined};if(g.card.id&&!g.used.includes(g.card.id))g.used.push(g.card.id);if(g.forced){g.forced=false;g.skips[g.ans]=0}
  toast(t('plus1',p.n));SFX.win();vib([40,30,80]);confetti([COL[p.c],'#fff6f8'],90);endTurn('b')};
 A.skip=()=>{const g=S.game,p=P(g.ans);g.lr={k:g.ck,who:g.ans,res:'s'};if(g.card.id&&!g.used.includes(g.card.id))g.used.push(g.card.id);g.skips[g.ans]=(g.skips[g.ans]||0)+1;SFX.lose();vib(120);
@@ -2009,7 +2015,12 @@ Object.assign(L,{oWhere:['Ku jeni?','Where are you?'],oNear:['Afër','Together']
  yourTurnW:['Radha jote! Shkruaj fjalën.','Your turn! Write your word.'],cluesDone:['Të gjithë shkruan. Hosti ju çon te diskutimi.','Everyone has written. The host moves you to the discussion.'],skipTurnC:['Kalo radhën','Skip turn'],cluesT:['Fjalët','Words'],
  chatT:['Biseda','Chat'],chatPh:['Shkruaj diçka…','Write something…'],chatOpt:['Shkruaj (opsionale)','Write (optional)'],chatEmpty:['Ende asnjë mesazh.','No messages yet.'],
  tAnsPh:['Shkruaj përgjigjen…','Write your answer…'],tAnsOpt:['Përgjigja (opsionale)…','Answer (optional)…'],dNotePh:['Si shkoi? (opsionale)…','How did it go? (optional)…'],tAnsNeed:['Shkruaj përgjigjen fillimisht.','Write your answer first.'],
- ansT:['{0} u përgjigj:','{0} answered:'],noteT:['{0} shkroi:','{0} wrote:']});
+ ansT:['{0} u përgjigj:','{0} answered:'],noteT:['{0} shkroi:','{0} wrote:'],
+ writeAnsT:['✍️ Shkruaje përgjigjen. Do ta shohin të gjithë.','✍️ Write your answer. Everyone will see it.'],oWritingAns:['{0} po shkruan përgjigjen…','{0} is writing the answer…'],
+ finNoAns:['Përfundo pa përgjigje','Finish without answer'],finNoAnsQ:['Ta përfundosh pa përgjigje?','Finish without an answer?'],finNoAnsS:['Përdore vetëm nëse {0} nuk po përgjigjet.','Only use this if {0} is not responding.'],
+ oOld:['Kjo faqe është e vjetër. Rifreskoje që të luash si të tjerët.','This page is out of date. Refresh it to play like the others.'],oOldHost:['Hosti ka faqe të vjetër. Hosti duhet ta rifreskojë.','The host’s page is out of date. The host should refresh it.'],
+ oOldP:['rifresko','refresh'],oOldWho:['{0} ka faqe të vjetër. Le ta rifreskojë.','{0} has an old page. They should refresh it.']});
+const OVER=+'1797762340'||0;
 /* room + peers */
 let ROOMP=null;
 function getRoom(){if(ROOMP)return ROOMP;
@@ -2029,7 +2040,9 @@ const presOf=cid=>{const p=roomPeers().find(x=>x.presence.cid===cid);return p?p.
 const hostPeer=()=>roomPeers().find(p=>p.presence.h===1);
 function present(cid){if(cid===ON.cid)return true;const q=presOf(cid);return !!q}
 function activeIds(){return [ON.cid].concat(ON.ros.filter(r=>r.id!==ON.cid&&presOf(r.id)&&!presOf(r.id).h).map(r=>r.id)).slice(0,15)}
+function verOld(id){const q=presOf(id);return !!q&&!q.h&&(q.ver|0)<OVER}
 function onPeersChange(){
+ if(ON.role==='h'){ON.verT=ON.verT||{};roomPeers().forEach(p=>{const q=p.presence;if(q.h||!q.cid||ON.verT[q.cid])return;if((q.ver|0)<OVER){ON.verT[q.cid]=1;toast(t('oOldWho',cleanTxt(q.n,16)||'?'))}else if((q.ver|0)>OVER){ON.verT[q.cid]=1;toast(t('oOld'))}})}
  if(scr==='online'&&!S.game){const l=$('#olist');if(l)l.innerHTML=roomsHTML()}
  if(!ON.role)return;
  if(ON.role==='h'){hostSyncRos();hostKick()}else cliApply();
@@ -2057,7 +2070,7 @@ function proj(g){const tm=g.tm?{tot:g.tm.tot,left:g.tm.left,run:!!g.tm.run}:null
  if(g.step==='ocard')o.pr=Object.keys(g.rd||{});
  if(g.step==='ovote')o.pr=Object.keys(g.v.votes||{});
  return o}
-async function hostPres(){const g=S.game,o={v:1,code:ON.code,h:1,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk,far:S.ofar?1:0,ph:g?'game':'lobby',md:g?g.mode:null,ros:ON.ros.map(r=>[r.id,r.n,r.c,r.a]),g:null,
+async function hostPres(){const g=S.game,o={v:1,code:ON.code,h:1,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk,far:S.ofar?1:0,ver:OVER,ph:g?'game':'lobby',md:g?g.mode:null,ros:ON.ros.map(r=>[r.id,r.n,r.c,r.a]),g:null,
   st:g&&g.mode==='draw'&&ON.myst.length?{r:g.rid,a:encSt(ON.myst)}:null};
  if(g){const p=proj(g);if(g.mode!=='tod'&&g.step==='ocard'){p.sec={};for(const id of g.pl){if(id===ON.cid)continue;const q=presOf(id);if(!q||!q.pk)continue;const k=g.rid+'|'+id+'|'+q.pk;if(!ON.secC[k])ON.secC[k]=await enc(q.pk,secretOf(g,id));p.sec[id]=ON.secC[k]}}o.g=p}
  return o}
@@ -2090,9 +2103,11 @@ async function hostProc(){const g=S.game;if(!g||!g.onl)return;const me=ON.cid;le
  if(g.step==='spy'){for(const id of g.imps){if(id===me)continue;const q=presOf(id);if(q&&q.sk===g.rid)return A.spyMe(id)}return}
  if(g.step==='sguess'&&g.sg.who!==me){const q=presOf(g.sg.who);if(q&&q.sg&&q.sg.r===g.rid){const x=cleanTxt(q.sg.x,40);if(x)sgGuess(x)}return}
  if(g.step==='last'&&g.lc&&g.lc.pick==null&&g.lc.who!==me){const q=presOf(g.lc.who);if(q&&q.lc&&q.lc.r===g.rid){const x=cleanTxt(q.lc.x,40);if(x)lcGuess(x)}}}
+/* turn counters start at a new number each game, so last game's answers are never reused */
+const TKB=()=>(Date.now()%1e9)*10;
 function oStart(m){const md=MODES[m],ids=activeIds();if(ids.length<md.min)return toast(t('needP',md.min));
  ON.myst=[];ON.secC={};ON.srSeen={};
- if(m==='tod'){S.game={mode:'tod',step:'spin',pl:ids,rot:0,ans:null,ask:null,ty:null,card:null,skips:{},used:[],forced:false,f:{lv:S.lv.slice(),c:'all'},sug:[],own:false,tm:null,onl:{code:ON.code},osc:{},tk:0,ck:0,spinTo:null,lr:null,ros:ON.ros,far:!!S.ofar};save();return render('f')}
+ if(m==='tod'){S.game={mode:'tod',step:'spin',pl:ids,rot:0,ans:null,ask:null,ty:null,card:null,skips:{},used:[],forced:false,f:{lv:S.lv.slice(),c:'all'},sug:[],own:false,tm:null,onl:{code:ON.code},osc:{},tk:TKB(),ck:TKB(),spinTo:null,lr:null,ros:ON.ros,far:!!S.ofar};save();return render('f')}
  const st=setupOf(m);if(!st.g.length)return toast(t('pickCat'));
  S.game={mode:m,round:1,st:JSON.parse(JSON.stringify(st)),last:null,onl:{code:ON.code},osc:{},ros:ON.ros,far:!!S.ofar};newRound()}
 function advanceDraw(g){const d=g.dr;d.t++;if(d.t>=d.seq.length){g.step='discuss';g.tm=mkTm(g.st.tm,true)}save();render('f')}
@@ -2104,6 +2119,7 @@ function cliApply(){const hp=hostPeer();
  if(!hp){if(ON.hostSeen&&!ON.goneT){ON.goneT=setTimeout(()=>{ON.goneT=null;if(!hostPeer()&&ON.role==='c')roomClosed(t('oHostLeft'))},WEB?60000:15000);toast(t('oHostAway'))}
   if(!ON.hostSeen&&scr==='olobby'&&!S.game)render();return}
  clearTimeout(ON.goneT);ON.goneT=null;const first=!ON.hostSeen;ON.hostSeen=true;const q=hp.presence;ON.hpk=q.pk;
+ if((q.ver|0)!==OVER&&ON.verW!==ON.code){ON.verW=ON.code;toast(t((q.ver|0)<OVER?'oOldHost':'oOld'))}
  const ros=(Array.isArray(q.ros)?q.ros:[]).slice(0,40).map(r=>({id:String(r[0]),n:cleanTxt(r[1],16)||'?',c:((r[2]|0)%COL.length+COL.length)%COL.length,a:((r[3]|0)%12+12)%12}));
  const rosCh=JSON.stringify(ros)!==JSON.stringify(ON.ros)||ON.far!==!!q.far;ON.ros=ros;ON.far=!!q.far;
  const g=q.g&&typeof q.g==='object'?q.g:null;
@@ -2130,7 +2146,7 @@ function mkMirror(g,old){const m=JSON.parse(JSON.stringify(g));delete m.sec;m.on
 function roomClosed(msg){clearTimeout(ON.goneT);ON.goneT=null;S.game=null;oReset();scr='online';render('b');toast(msg)}
 function oReset(){if(ON.room)setPres(Object.fromEntries(PKEYS.map(k=>[k,null])));if(WEB&&ON.room)ON.room.leave();Object.assign(ON,{role:null,code:null,ros:[],key:'',hostSeen:false,mysec:{},seen:{},voted:{},vsel:null,myst:[],secC:{},srSeen:{},rdSent:null,tdSent:null,tcSent:null,trSent:null,guessSent:null,redraw:null,lastRos:''});ss.del('sus.on')}
 function sessSave(){ss.set('sus.on',{role:ON.role,code:ON.code,cid:ON.cid,jwk:ON.jwk||null})}
-function cliBase(){return {v:1,code:ON.code,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk}}
+function cliBase(){return {v:1,code:ON.code,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk,ver:OVER}}
 function oResume(sv){ON.role=sv.role;ON.code=sv.code;ON.cid=sv.cid;
  const sec=ss.get('sus.sec');if(sec)ON.mysec=sec;
  if(sv.role==='h'&&S.game&&Array.isArray(S.game.ros))ON.ros=S.game.ros;
@@ -2165,7 +2181,7 @@ SC.online=()=>{const st=ON.st;let body;
 POST.online=()=>{const n=$('#onm');if(n){n.addEventListener('input',()=>{S.oname=cleanTxt(n.value,16);save()});n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();n.blur()}})}
  const f=$('#ocf');if(f)f.addEventListener('submit',e=>{e.preventDefault();const c=($('#occ').value||'').replace(/\D/g,'');if(c.length!==4)return toast(t('oCodePh'));A.oJoin(c)})};
 SC.olobby=()=>{const host=ON.role==='h',hp=host?null:hostPeer(),ids=host?activeIds():ON.ros.filter(r=>present(r.id)).map(r=>r.id),n=ids.length;
- const rows=ids.map(id=>{const p=P(id);const isH=host?id===ON.cid:(hp&&hp.presence.cid===id);return `<div class="opl">${av(p)}<b>${esc(p.n)}</b>${id===ON.cid?`<small>${t('oMe')}</small>`:''}${isH?`<em>${t('oHost')}</em>`:''}</div>`}).join('');
+ const rows=ids.map(id=>{const p=P(id);const isH=host?id===ON.cid:(hp&&hp.presence.cid===id);return `<div class="opl${host&&id!==ON.cid&&verOld(id)?' oldp':''}">${av(p)}<b>${esc(p.n)}</b>${id===ON.cid?`<small>${t('oMe')}</small>`:''}${isH?`<em>${t('oHost')}</em>`:''}${host&&id!==ON.cid&&verOld(id)?`<em class="old">${t('oOldP')}</em>`:''}</div>`}).join('');
  const body=host?`<h3>${t('oPickMode')}</h3><div class="modes">${MORDER.map(m=>`<button class="mode ${m==='tod'?'wide':''} ${n<MODES[m].min?'lock':''}" data-a="oMode" data-v="${m}"><div class="art" style="background:${MODES[m].bg}">${ART[m]()}</div><div class="tx"><b>${mt(m,'n')}</b><small>${mt(m,'d')}</small><span class="mp">${t('minP',MODES[m].min)}</span></div></button>`).join('')}</div>`
   :`<div class="owait"><div class="dots"><i></i><i></i><i></i></div><p>${hp?t('oWaitStart',esc(cleanTxt(hp.presence.n,16))):t('oFinding')}</p></div>`;
  return `<div class="scr">${hdr(t('oRoom'),null,`<button class="ib" data-a="oLeaveAsk" aria-label="${t('oLeave')}">${IC.x}</button>`)}<div class="mn"><div class="ocode"><small>${t('oCode')}</small><b>${esc(ON.code)}</b><p>${t('oShare')}</p>${WEB?`<button class="btn olink" data-a="oLink">${IC.link}${t('oLink')}</button>`:''}</div>
@@ -2239,7 +2255,7 @@ const notMe=(html,msg)=>html.replace('<div class="scr"','<div class="scr notme"'
 const CGS={
  pick:g=>g.ans===ON.cid?(ON.tdSent===g.tk?waitTod(g,t('oSent')):null):waitTod(g,t('oPicking',nm(g.ans))),
  ask:g=>g.ask===ON.cid?(ON.tcSent===g.tk?waitTod(g,t('oSent')):null):waitTod(g,t('oAsking',nm(g.ask))),
- show:g=>g.ans===ON.cid&&ON.trSent!==g.ck?null:notMe(GS.show(g),g.ans===ON.cid?t('oSent'):t('oDoing',nm(g.ans))),
+ show:g=>g.ans===ON.cid&&ON.trSent!==g.ck?null:notMe(GS.show(g),g.ans===ON.cid?t('oSent'):(g.far&&g.card&&g.card.ty==='t'?t('oWritingAns',nm(g.ans)):t('oDoing',nm(g.ans)))),
  last:g=>g.lc&&g.lc.pick==null&&g.lc.who===ON.cid&&ON.guessSent!==g.rid?null:(g.lc&&g.lc.pick!=null?null:notMe(GS.last(g),g.lc.who===ON.cid?t('oSent'):t('oGuessing',nm(g.lc.who)))),
  sguess:g=>g.sg&&g.sg.who===ON.cid&&ON.guessSent!==g.rid?null:notMe(GS.sguess(g),g.sg.who===ON.cid?t('oSent'):t('oGuessing',nm(g.sg.who)))};
 CA.setTy=v=>{const g=S.game;if(g.ans!==ON.cid||(v!=='t'&&v!=='d'))return;setPres({td:{k:g.tk,ty:v}});ON.tdSent=g.tk;render()};
@@ -2304,10 +2320,14 @@ function clueProc(g){if(g.step!=='clue')return false;g.clues=g.clues||{};let ch=
   if(g.far&&(g.clues[q.cid]!=null||clueWriter(g)!==q.cid))return;g.clues[q.cid]=x;ch=true});return ch}
 A.clSkip=()=>{const g=S.game;if(ON.role!=='h'||!g||g.step!=='clue')return;const cw=clueWriter(g);if(!cw)return;(g.clues=g.clues||{})[cw]=SKIPC;save();render()};
 function todAnsHTML(g){if(!g.onl||g.ans!==ON.cid||!g.card)return '';const T2=g.card.ty==='t';if(!T2&&!g.far)return '';
- const ph=T2?(g.far?t('tAnsPh'):t('tAnsOpt')):t('dNotePh');return `<div class="ans tans"><input id="tax" data-keep maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="${ph}" aria-label="${ph}"></div>`}
+ const ph=T2?(g.far?t('tAnsPh'):t('tAnsOpt')):t('dNotePh');return `${T2&&g.far?`<p class="oyt">${t('writeAnsT')}</p>`:''}<div class="ans tans"><input id="tax" data-keep maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="${ph}" aria-label="${ph}"></div>`}
 function didX(g){if(!g.onl)return '';
  if(g.ans===ON.cid){const e=$('#tax'),x=cleanTxt(e?e.value:'',160);if(g.far&&g.card&&g.card.ty==='t'&&!x){toast(t('tAnsNeed'));if(e)e.focus();return false}return x}
  const x=ON.trx||'';ON.trx=null;return x}
+function showFt(g){if(g.onl&&g.far&&ON.role==='h'&&g.ans!==ON.cid&&present(g.ans)){const T2=g.card&&g.card.ty==='t';
+  return `<div class="ft ow col"><p class="owt">${T2?t('oWritingAns',nm(g.ans)):t('oDoing',nm(g.ans))}</p><button class="btn sm g" data-a="didForce">${t('finNoAns')}</button></div>`}
+ return `<div class="ft">${g.forced?'':`<button class="btn" data-a="skip">${t('skip')}</button>`}<button class="btn p" data-a="did">${IC.check}${t('did')}</button></div>`}
+A.didForce=()=>{const g=S.game;if(!g||g.step!=='show'||ON.role!=='h')return;ask(t('finNoAnsQ'),t('finNoAnsS',nm(g.ans)),t('finNoAns'),()=>A.did())};
 function lrHTML(g){const l=g.lr;if(!g.onl||!l||!l.x)return '';const p=P(l.who)||NOBODY;
  return `<div class="olr">${av(p)}<div><b>${t(l.ty==='t'?'ansT':'noteT',esc(p.n))}</b><span>“${esc(l.x)}”</span></div></div>`}
 app.addEventListener('submit',e=>{const f=e.target;if(!f||(f.id!=='clf'&&f.id!=='chf'))return;e.preventDefault();
