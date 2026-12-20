@@ -413,6 +413,29 @@ details>div{padding-bottom:12px}
 .sheet .hc.sm{height:min(46vh,340px);margin:6px auto 12px}
 .ocode .olink{margin:12px auto 2px;min-height:48px;padding:0 20px;font-size:15px;gap:8px}.ocode .olink svg{width:20px;height:20px}
 
+/* near / far + writing */
+.oseg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oseg button{background:var(--s1);border:2px solid transparent;border-radius:18px;padding:12px;text-align:left;color:inherit;min-height:48px;display:flex;flex-direction:column;gap:4px;font:inherit;cursor:pointer}
+.oseg button b{font:800 17px var(--fd)}.oseg button small{color:var(--mut);font-size:14px;line-height:1.3}
+.oseg button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--s1))}
+.ofari{background:var(--s1);border-radius:18px;padding:12px 14px;margin-top:14px;display:flex;flex-direction:column;gap:4px}.ofari b{font:800 16px var(--fd)}.ofari small{color:var(--mut);font-size:14px}
+.oclist{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ocl{display:flex;align-items:center;gap:10px;background:var(--s1);border-radius:16px;padding:8px 12px;min-height:52px;border:2px solid transparent}
+.ocl>svg{width:34px;height:34px;flex:none}.ocl b{font-weight:700;font-size:15px;flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocl span{font:800 17px var(--fd);margin-left:auto;text-align:right;word-break:break-word}.ocl i{margin-left:auto;color:var(--mut);font-size:14px}
+.ocl.cur{border-color:var(--acc2)}.ocl i.now{color:var(--acc2);font-weight:700}
+.oyt{font:800 17px var(--fd);color:var(--acc2);margin:6px 0 8px;text-align:center}
+.ochat{margin-top:14px}.ochat h3{margin-top:0}
+details.ochat summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:16px;background:var(--s1);font-weight:700;cursor:pointer}
+details.ochat summary::-webkit-details-marker{display:none}details.ochat summary svg{width:20px;height:20px}details.ochat[open] summary{margin-bottom:10px}
+.ofeed{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:46vh;overflow-y:auto}
+.omsg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border-radius:16px;padding:8px 12px}.omsg>svg{width:30px;height:30px;flex:none}
+.omsg div{display:flex;flex-direction:column;min-width:0}.omsg b{font-size:14px}.omsg span{font-size:16px;word-break:break-word}
+.tans{margin-top:14px}
+.olr{display:flex;gap:10px;align-items:center;background:var(--s1);border-radius:16px;padding:8px 12px;margin-bottom:8px}.olr>svg{width:34px;height:34px;flex:none}
+.olr div{display:flex;flex-direction:column;min-width:0}.olr b{font-size:14px;color:var(--mut)}.olr span{font-weight:700;font-size:16px;word-break:break-word}
+.mn:has(.ochat) .ring{width:min(34vw,132px)}.mn:has(.ochat) .ring .num{font-size:30px}.mn:has(.ochat) .ring .num small{display:none}.mn:has(.ochat) .start .av,.mn:has(.ochat) .start>svg{width:56px;height:56px}
+
 </style>
 </head>
 <body>
@@ -1494,9 +1517,11 @@ function stopTm(){const g=S.game;if(g&&g.tm){g.tm.run=false;g.tm.w=false}clearIn
 const GS={},SC={},POST={},A={};
 function render(dir){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[];HIDE=null;DRAWSYNC=null;
  const g=S.game,key=g?g.mode+':'+g.step:scr,old=app.querySelector('.mn'),keep=!dir&&key===LASTKEY&&old?old.scrollTop:0,fl=!dir&&key===LASTKEY?$$('.flt').map(e=>e.scrollLeft):[];
+ const kv={},ae=document.activeElement,fid=ae&&ae.id&&ae.hasAttribute&&ae.hasAttribute('data-keep')?ae.id:null;let fs=null;if(key===LASTKEY){$$('[data-keep]').forEach(e=>{if(e.id&&e.value)kv[e.id]=e.value});if(fid)try{fs=ae.selectionStart}catch(e){}}
  try{let h=g?((ON.role==='c'&&CGS[g.step]&&CGS[g.step](g))||GS[g.step](g)):SC[scr]();if(g&&g.onl)h=onlDecor(h,g);app.innerHTML=h}catch(e){console.warn(e);if(g&&g.cli){S.game=null;scr='olobby';app.innerHTML=SC.olobby()}else{S.game=null;scr='home';save();app.innerHTML=SC.home()}}
  app.classList.toggle('cli',ON.role==='c'&&!!S.game);
  const s=app.firstElementChild;if(dir&&!RM&&s)s.classList.add(dir==='b'?'inB':'inF');
+ Object.keys(kv).forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=kv[id]});if(fid&&key===LASTKEY){const e=document.getElementById(fid);if(e){try{e.focus({preventScroll:true});if(fs!=null)e.setSelectionRange(fs,fs)}catch(x){}}}
  if(keep){const mn=app.querySelector('.mn');if(mn)mn.scrollTop=keep}
  $$('.flt').forEach((e,i)=>{if(fl[i])e.scrollLeft=fl[i]});
  if(key!==LASTKEY&&Date.now()-TS>300){clearTimeout(TT);$('#toast').classList.remove('on')}
@@ -1593,7 +1618,7 @@ function startGame(m){const n=S.players.length,md=MODES[m];
  const st=setupOf(m);if(!st.g.length)return toast(t('pickCat'));
  S.game={mode:m,round:1,st:JSON.parse(JSON.stringify(st)),last:null};newRound()}
 function newRound(){const g=S.game,ids=g.onl?activeIds():S.players.map(p=>p.id),st=g.st,n=ids.length,k=Math.min(st.imps,maxImps(n)),m=g.mode;
- g.pl=ids.slice();let imps;for(let i=0;i<8;i++){imps=shuf(ids).slice(0,k);if(!g.last||imps.slice().sort().join()!==g.last)break}
+ g.pl=ids.slice();if(g.onl){g.clues={};g.chat=[];g.chs={}}let imps;for(let i=0;i<8;i++){imps=shuf(ids).slice(0,k);if(!g.last||imps.slice().sort().join()!==g.last)break}
  g.imps=imps;g.last=imps.slice().sort().join();
  if(m==='klasik'||m==='draw'){const pool=[];st.g.forEach(c=>words(c).forEach((w,i)=>pool.push(c+':'+i)));const id=pickId(pool,'w'),[c,i]=id.split(':');g.cat=c;g.word=words(c)[+i]}
  if(m==='under'){const pool=[];UC.filter(x=>st.g.includes(x.id)).forEach(x=>x.p.forEach((_,i)=>pool.push(x.id+':'+i)));const id=pickId(pool,'u'),[c,i]=id.split(':'),pr=UC.find(x=>x.id===c).p[+i],sw=Math.random()<.5;g.cat=c;g.word=pr[sw?1:0];g.iword=pr[sw?0:1]}
@@ -1642,11 +1667,11 @@ function afterReveal(){const g=S.game,m=g.mode;
  if(m==='odd'){g.step='answers';g.tm=mkTm(g.st.tm,false)}else if(m==='draw'){g.step=g.onl?'odraw':'draw'}else if(m==='spy'){g.step='spy';g.tm=mkTm(g.st.tm,true)}else{g.step='clue';g.tm=mkTm(g.st.tm,false)}}
 const startHTML=g=>{const p=P(g.order[0]);return `<div class="start">${av(p)}<div class="mut">${t('starts')}</div><div class="nm" style="color:${COL[p.c]}">${esc(p.n)}</div></div>`};
 const orderHTML=g=>`<div class="order">${g.order.map((id,i)=>`<span class="oc ${i?'':'first'}">${av(P(id))}${nm(id)}<em>${i+1}</em></span>`).join('')}</div>`;
-GS.clue=g=>`<div class="scr">${ghdr(t('clueT'))}<div class="mn">${startHTML(g)}<p class="say">${t('clueSay')}</p>${orderHTML(g)}${g.tm?tmHTML(g):''}</div><div class="ft"><button class="btn p" data-a="toDisc">${t('toDisc')}</button></div></div>`;
+GS.clue=g=>{const cw=clueWriter(g);return `<div class="scr">${ghdr(t('clueT'))}<div class="mn">${startHTML(g)}<p class="say">${g.onl&&g.far?t('clueSayFar'):t('clueSay')+(g.onl?' '+t('clueOpt'):'')}</p>${g.onl?cluesHTML(g):orderHTML(g)}${g.tm?tmHTML(g):''}</div><div class="ft">${cw&&cw!==ON.cid?`<button class="btn" data-a="clSkip">${t('skipTurnC')}</button>`:''}<button class="btn p" data-a="toDisc">${t('toDisc')}</button></div></div>`};
 A.toDisc=()=>{const g=S.game;g.step='discuss';g.tm=mkTm(g.st.tm,true);save();render('f')};
-GS.discuss=g=>`<div class="scr">${ghdr(t('discT'))}<div class="mn">${g.mode==='draw'?`<div class="cvw"><canvas id="cv" aria-label="${t('drawT')}"></canvas></div>`:''}<p class="say">${t('discSay')}</p>${g.tm?tmHTML(g):''}</div><div class="ft"><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`;
+GS.discuss=g=>`<div class="scr">${ghdr(t('discT'))}<div class="mn">${g.mode==='draw'?`<div class="cvw"><canvas id="cv" aria-label="${t('drawT')}"></canvas></div>`:''}<p class="say">${t('discSay')}</p>${g.tm?tmHTML(g):''}${g.onl?cluesHTML(g,true)+chatHTML(g):''}</div><div class="ft"><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`;
 POST.discuss=g=>{if(g.mode!=='draw')return;const cv=$('#cv'),dw=()=>cvDraw(cv,g.onl?allStrokes(g):g.dr.st),ro=new ResizeObserver(dw);ro.observe(cv);CLEAN.push(()=>ro.disconnect());if(g.onl){ON.redraw=dw;CLEAN.push(()=>{ON.redraw=null})}};
-GS.answers=g=>`<div class="scr">${ghdr(t('answersT'))}<div class="mn"><div class="reveal"><div class="k">${t('theQ')}</div><div class="v">${esc(g.q)}</div></div><p class="say">${t('answersS')}</p><div class="bars">${g.pl.map((id,i)=>`<div class="ansr" style="animation-delay:${i*.1}s">${av(P(id))}<div><b>${nm(id)}</b><span>${esc(g.ans[id]||'—')}</span></div></div>`).join('')}</div>${g.tm?tmHTML(g):''}</div><div class="ft"><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`;
+GS.answers=g=>`<div class="scr">${ghdr(t('answersT'))}<div class="mn"><div class="reveal"><div class="k">${t('theQ')}</div><div class="v">${esc(g.q)}</div></div><p class="say">${t('answersS')}</p><div class="bars">${g.pl.map((id,i)=>`<div class="ansr" style="animation-delay:${i*.1}s">${av(P(id))}<div><b>${nm(id)}</b><span>${esc(g.ans[id]||'—')}</span></div></div>`).join('')}</div>${g.tm?tmHTML(g):''}${g.onl?chatHTML(g):''}</div><div class="ft"><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`;
 
 /* drawing */
 function cvDraw(cv,strokes){if(!cv||!cv.isConnected)return;const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);const x=cv.getContext('2d'),w=r.width,h=r.height;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);
@@ -1670,7 +1695,7 @@ A.strokeOk=()=>{const g=S.game,d=g.dr;if(!d.st.some(s=>s.t===d.t))return toast(t
 
 /* location spy */
 const spyLocs=g=>C.locs.filter(x=>g.st.g.includes(x.id)).flatMap(x=>x.l.map(l=>l[0]));
-GS.spy=g=>{const locs=spyLocs(g);return `<div class="scr">${ghdr(t('spyT'))}<div class="mn">${startHTML(g)}<p class="say">${t('spySay')}</p>${g.tm?tmHTML(g):''}<details><summary>${t('allLocs')} (${locs.length})</summary><div class="locs">${locs.map(l=>`<span>${esc(l)}</span>`).join('')}</div></details></div><div class="ft"><button class="btn v" data-a="spyKnow">${IC.pin}${t('spyKnow')}</button><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`};
+GS.spy=g=>{const locs=spyLocs(g);return `<div class="scr">${ghdr(t('spyT'))}<div class="mn">${startHTML(g)}<p class="say">${t('spySay')}</p>${g.tm?tmHTML(g):''}${g.onl?chatHTML(g):''}<details><summary>${t('allLocs')} (${locs.length})</summary><div class="locs">${locs.map(l=>`<span>${esc(l)}</span>`).join('')}</div></details></div><div class="ft"><button class="btn v" data-a="spyKnow">${IC.pin}${t('spyKnow')}</button><button class="btn p" data-a="voteNow">${t('voteNow')}</button></div></div>`};
 A.spyKnow=()=>{const g=S.game;if(g.onl){const o=mySec(g);return o&&o.i?A.spyMe(ON.cid):toast(t('oNotSpy'))}pauseTm();sheet(`<h2>${t('spyWho')}</h2><p>${t('spyWhoS')}</p><div class="vgrid">${g.pl.map(id=>`<button class="vbtn" data-a="spyMe" data-v="${id}">${av(P(id))}<span>${nm(id)}</span></button>`).join('')}</div><div class="btns"><button class="btn g" data-a="okN">${t('cancel')}</button></div>`)};
 A.spyMe=id=>{const g=S.game;if(!g.imps.includes(id)){closeOv();return toast(t('notSpyYou',P(id).n))}
  const o=$('#ov');o.classList.remove('on');o.innerHTML='';stopTm();const pool=shuf(spyLocs(g).filter(l=>l!==g.loc)).slice(0,11);g.sg={who:id,opts:shuf(pool.concat([g.loc]))};g.step='sguess';save();render('f')};
@@ -1798,7 +1823,7 @@ function pool(g){const ty=g.ty,bank=ty==='t'?C.truths:C.dares,f=g.f,out=[];
  if(f.c==='all')out.push(...myIds(ty));return out.filter(id=>!g.used.includes(id))}
 function suggest(g,avoid){const p=pool(g);let c=p.filter(id=>!(avoid||[]).includes(id));if(c.length<3)c=p;return shuf(c).slice(0,3)}
 const seatHTML=(g,ids)=>{const n=ids.length,sz=n<=6?64:n<=10?52:44;return ids.map((id,i)=>{const a=(i*360/n-90)*Math.PI/180,R=40;return `<div class="seat ${g.ans===id?'hit':g.ask===id&&g.ans?'ask':g.ans?'dim':''}" style="--sz:${sz}px;left:${(50+R*Math.cos(a)).toFixed(2)}%;top:${(50+R*Math.sin(a)).toFixed(2)}%">${av(P(id))}<span>${nm(id)}</span></div>`}).join('')};
-GS.spin=g=>`<div class="scr">${todHdr()}<div class="mn"><div class="wheel" id="wh"><div class="disc"></div>${seatHTML(g,g.pl)}<div class="bottle" id="bt" style="transform:rotate(${g.rot}deg)">${BOTTLE}</div></div><p class="spinhint" id="sh">${g.ans?`<b class="sres">${t('answers',nm(g.ans))}</b>${g.ask?`<span class="sask">${t('asksT',nm(g.ask))}</span>`:''}`:`${t('spinHint')}<small class="slg">${t('spinLegend')}</small>`}</p></div><div class="ft">${g.ans?`<button class="btn" data-a="spin">${IC.refresh}${t('spin')}</button><button class="btn p" data-a="toAsker">${t('cont')}</button>`:`<button class="btn p" data-a="spin" id="spb">${t('spin')}</button>`}</div></div>`;
+GS.spin=g=>`<div class="scr">${todHdr()}<div class="mn">${lrHTML(g)}<div class="wheel" id="wh"><div class="disc"></div>${seatHTML(g,g.pl)}<div class="bottle" id="bt" style="transform:rotate(${g.rot}deg)">${BOTTLE}</div></div><p class="spinhint" id="sh">${g.ans?`<b class="sres">${t('answers',nm(g.ans))}</b>${g.ask?`<span class="sask">${t('asksT',nm(g.ask))}</span>`:''}`:`${t('spinHint')}<small class="slg">${t('spinLegend')}</small>`}</p></div><div class="ft">${g.ans?`<button class="btn" data-a="spin">${IC.refresh}${t('spin')}</button><button class="btn p" data-a="toAsker">${t('cont')}</button>`:`<button class="btn p" data-a="spin" id="spb">${t('spin')}</button>`}</div></div>`;
 POST.spin=()=>{const wh=$('#wh');let sx=0,sy=0,st=0;
  wh.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=performance.now()});
  wh.addEventListener('pointerup',e=>{const d=Math.hypot(e.clientX-sx,e.clientY-sy),dt=Math.max(1,performance.now()-st);doSpin(d>24?Math.min(2,d/dt):.6)})};
@@ -1827,7 +1852,7 @@ GS.ask=g=>{const T2=g.ty==='t',bank=T2?C.truths:C.dares,has=myIds(g.ty).length;
  <div class="sug">${cards||`<div class="note c">${g.f.c==='fav'?t('noFav'):t('noneLeft')}${g.f.c!=='fav'?`<div style="margin-top:10px"><button class="btn sm" data-a="resetUsed">${IC.refresh}${t('resetUsed')}</button></div>`:''}</div>`}</div>
  <div class="row wrap"><button class="btn sm grow" data-a="shuffle" ${cards?'':'disabled'}>${IC.shuffle}${t('shuffle')}</button><button class="btn sm grow ${g.own?'v':''}" data-a="ownT">${IC.pen}${t('own')}</button></div>
  ${g.own?`<div class="own" style="margin-top:12px"><textarea id="ownx" maxlength="200" placeholder="${t('ownPh')}" aria-label="${t('own')}"></textarea><button class="btn v" data-a="ownShow" style="width:100%;margin-top:8px">${t('show')}</button></div>`:''}</div>
- <div class="c"><button class="lnk" data-a="sayIt">${t('sayIt')}</button></div></div></div>`};
+ ${g.far?'':`<div class="c"><button class="lnk" data-a="sayIt">${t('sayIt')}</button></div>`}</div></div>`};
 POST.ask=g=>{if(g.own){const x=$('#ownx');if(x){x.value=g.ownx||'';x.addEventListener('input',()=>{g.ownx=x.value;save()})}}};
 A.fLv=l=>{const g=S.game,i=g.f.lv.indexOf(l);if(i>=0){if(g.f.lv.length===1)return toast(t('lvNeed'));g.f.lv.splice(i,1)}else g.f.lv.push(l);g.sug=suggest(g);save();render()};
 A.fCat=k=>{const g=S.game;g.f.c=k;g.sug=suggest(g);save();render()};
@@ -1840,8 +1865,8 @@ A.useCard=id=>{const it=item(id);if(!it)return;showCard({id,x:it.x,tm:it.tm,ty:S
 A.ownShow=()=>{const x=(($('#ownx')||{}).value||'').trim();if(!x)return toast(t('empty'));S.game.ownx='';showCard({id:null,x,tm:null,ty:S.game.ty})};
 A.sayIt=()=>{const g=S.game;showCard({id:null,x:t('saidAloud',P(g.ask).n),tm:null,ty:g.ty})};
 GS.show=g=>{const c=g.card,T2=c.ty==='t';
- return `<div class="scr">${todHdr()}<div class="mn">${g.forced?`<div class="forced">${t('forced')}</div>`:''}<div class="bigc ${T2?'t':'d'}"><div class="k">${T2?IC.truth:IC.dare}${T2?t('truth'):t('dare')}</div><p>${esc(c.x)}</p><div class="for">${t('forTxt',nm(g.ans))}</div>${g.tm?tmHTML(g,true):''}</div></div><div class="ft">${g.forced?'':`<button class="btn" data-a="skip">${t('skip')}</button>`}<button class="btn p" data-a="did">${IC.check}${t('did')}</button></div></div>`};
-A.did=()=>{const g=S.game,p=P(g.ans);{const sc=scOf('tod');sc[g.ans]=(sc[g.ans]||0)+1}g.lr={k:g.ck,who:g.ans,res:'d'};if(g.card.id&&!g.used.includes(g.card.id))g.used.push(g.card.id);if(g.forced){g.forced=false;g.skips[g.ans]=0}
+ return `<div class="scr">${todHdr()}<div class="mn">${g.forced?`<div class="forced">${t('forced')}</div>`:''}<div class="bigc ${T2?'t':'d'}"><div class="k">${T2?IC.truth:IC.dare}${T2?t('truth'):t('dare')}</div><p>${esc(c.x)}</p><div class="for">${t('forTxt',nm(g.ans))}</div>${g.tm?tmHTML(g,true):''}</div>${todAnsHTML(g)}</div><div class="ft">${g.forced?'':`<button class="btn" data-a="skip">${t('skip')}</button>`}<button class="btn p" data-a="did">${IC.check}${t('did')}</button></div></div>`};
+A.did=()=>{const g=S.game,p=P(g.ans),lx=didX(g);if(lx===false)return;{const sc=scOf('tod');sc[g.ans]=(sc[g.ans]||0)+1}g.lr={k:g.ck,who:g.ans,res:'d',ty:g.card&&g.card.ty,x:lx||undefined};if(g.card.id&&!g.used.includes(g.card.id))g.used.push(g.card.id);if(g.forced){g.forced=false;g.skips[g.ans]=0}
  toast(t('plus1',p.n));SFX.win();vib([40,30,80]);confetti([COL[p.c],'#fff6f8'],90);endTurn('b')};
 A.skip=()=>{const g=S.game,p=P(g.ans);g.lr={k:g.ck,who:g.ans,res:'s'};if(g.card.id&&!g.used.includes(g.card.id))g.used.push(g.card.id);g.skips[g.ans]=(g.skips[g.ans]||0)+1;SFX.lose();vib(120);
  if(g.skips[g.ans]>=2){const fp=[];Object.keys(C.dares).forEach(k=>g.f.lv.forEach(l=>C.dares[k][l].forEach((_,i)=>fp.push(`d.${k}.${l}.${i}`))));let av2=fp.filter(id=>!g.used.includes(id));if(!av2.length)av2=fp;const id=rnd(av2),it=item(id);g.forced=true;g.ty='d';return showCard({id,x:it.x,tm:it.tm,ty:'d'})}
@@ -1863,7 +1888,7 @@ Object.assign(ON,{st:'idle',room:null,role:null,code:null,cid:null,pk:null,kp:nu
  hostSeen:false,goneT:null,slow:false,redraw:null,spun:null,ptm:null,draft:{},ddSent:null});
 const ORDER_STEPS=new Set(['clue','discuss','answers','tie','fate','result','scores']);
 const REVEAL=new Set(['result','last','scores']);
-const PKEYS=['v','code','cid','n','a','pk','h','ph','md','ros','g','gone','rd','oa','vt','sk','sg','lc','st','dd','sr','td','tc','tr'];
+const PKEYS=['v','code','cid','n','a','pk','h','ph','md','ros','g','gone','rd','oa','vt','sk','sg','lc','st','dd','sr','td','tc','tr','cl','ch'];
 const CR=(()=>{try{return window.crypto&&crypto.subtle&&window.isSecureContext!==false?crypto.subtle:null}catch(e){return null}})();
 const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const rid=()=>Math.random().toString(36).slice(2,8);
@@ -1977,6 +2002,14 @@ if(WEB){Object.assign(L,{oShare:['Shokët hapin këtë faqe, shtypin “Luaj onl
  oNoneS:['Ky shfletues nuk e mbështet lojën online. Provo Chrome ose Safari të ri, ose luani me një telefon.','This browser can’t play online. Try a recent Chrome or Safari, or play on one phone.']});
  try{const q=new URLSearchParams(location.search).get('r');if(/^\d{4}$/.test(q||'')){ON.pre=q;history.replaceState(null,'',location.pathname)}}catch(e){}}
 IC.link=I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>');
+Object.assign(L,{oWhere:['Ku jeni?','Where are you?'],oNear:['Afër','Together'],oNearD:['Në një vend. Flisni me zë, shkrimi është opsional.','Same place. Talk out loud, writing is optional.'],
+ oFar:['Larg','Apart'],oFarD:['Secili në vendin e vet. Çdo fjalë dhe përgjigje shkruhet, që ta shohin të gjithë.','Each in their own place. Every word and answer is written so everyone sees it.'],oFarIs:['Ju jeni: {0}','You are: {0}'],
+ clueSayFar:['Me radhë, secili shkruan një fjalë që lidhet me fjalën sekrete. Të gjithë i shohin.','In turn, everyone writes one word linked to the secret word. Everyone sees it.'],clueOpt:['Mund edhe ta shkruani.','You can also write it.'],
+ yourClue:['Fjala jote…','Your word…'],yourClueOpt:['Fjala jote (opsionale)…','Your word (optional)…'],send:['Dërgo','Send'],writing:['po shkruan…','writing…'],waitT:['pret radhën','waiting'],skippedC:['kaloi','skipped'],
+ yourTurnW:['Radha jote! Shkruaj fjalën.','Your turn! Write your word.'],cluesDone:['Të gjithë shkruan. Hosti ju çon te diskutimi.','Everyone has written. The host moves you to the discussion.'],skipTurnC:['Kalo radhën','Skip turn'],cluesT:['Fjalët','Words'],
+ chatT:['Biseda','Chat'],chatPh:['Shkruaj diçka…','Write something…'],chatOpt:['Shkruaj (opsionale)','Write (optional)'],chatEmpty:['Ende asnjë mesazh.','No messages yet.'],
+ tAnsPh:['Shkruaj përgjigjen…','Write your answer…'],tAnsOpt:['Përgjigja (opsionale)…','Answer (optional)…'],dNotePh:['Si shkoi? (opsionale)…','How did it go? (optional)…'],tAnsNeed:['Shkruaj përgjigjen fillimisht.','Write your answer first.'],
+ ansT:['{0} u përgjigj:','{0} answered:'],noteT:['{0} shkroi:','{0} wrote:']});
 /* room + peers */
 let ROOMP=null;
 function getRoom(){if(ROOMP)return ROOMP;
@@ -2012,18 +2045,19 @@ function hostSyncRos(){const raw={};raw[ON.cid]=[myName(),S.oa];roomPeers().forE
 let PH=0;
 function pushHost(){if(ON.role!=='h'||!ON.room)return;const my=++PH;setTimeout(async()=>{if(my!==PH)return;let o;try{o=await hostPres()}catch(e){return}if(my!==PH)return;
  let js=JSON.stringify(o);if(utf8(js).length>3990&&o.g){if(o.g.used)o.g.used=o.g.used.slice(-15);if(o.g.ans&&o.g.step!=='answers'&&!REVEAL.has(o.g.step))delete o.g.ans;js=JSON.stringify(o)}
+ while(utf8(js).length>3990&&o.g&&o.g.chat&&o.g.chat.length){o.g.chat=o.g.chat.slice(Math.max(1,o.g.chat.length>>2));js=JSON.stringify(o)}
  ON.room.presence(o).catch(()=>{})},25)}
 function proj(g){const tm=g.tm?{tot:g.tm.tot,left:g.tm.left,run:!!g.tm.run}:null;
- if(g.mode==='tod')return {mode:'tod',step:g.step,pl:g.pl,rot:g.rot,spinTo:g.spinTo,ans:g.ans,ask:g.ask,ty:g.ty,card:g.card,skips:g.skips,used:(g.used||[]).slice(-50),forced:g.forced,f:g.f,tm,tk:g.tk||0,ck:g.ck||0,lr:g.lr||null,osc:g.osc};
+ if(g.mode==='tod')return {mode:'tod',step:g.step,pl:g.pl,rot:g.rot,spinTo:g.spinTo,ans:g.ans,ask:g.ask,ty:g.ty,card:g.card,skips:g.skips,used:(g.used||[]).slice(-50),forced:g.forced,f:g.f,tm,tk:g.tk||0,ck:g.ck||0,lr:g.lr||null,osc:g.osc,far:!!g.far};
  const o={mode:g.mode,step:g.step,round:g.round,rid:g.rid,pl:g.pl,order:g.order,st:{g:g.mode==='spy'?g.st.g:[],tm:g.st.tm,hint:g.st.hint,dare:g.st.dare},tm,
-  v:g.v?{r:g.v.r,cand:g.v.cand}:null,res:g.res?Object.assign({},g.res,{seen:undefined}):null,lc:g.lc,sg:g.sg,out:g.out,delta:g.delta,ld:g.ld,tie:g.tie,fate:g.fate,cnt:g.cnt,osc:g.osc,nimp:g.imps.length};
+  v:g.v?{r:g.v.r,cand:g.v.cand}:null,res:g.res?Object.assign({},g.res,{seen:undefined}):null,lc:g.lc,sg:g.sg,out:g.out,delta:g.delta,ld:g.ld,tie:g.tie,fate:g.fate,cnt:g.cnt,osc:g.osc,nimp:g.imps.length,far:!!g.far,clues:g.clues||{},chat:(g.chat||[]).slice(-16).map(m=>({p:m.p,x:m.x})),cw:clueWriter(g)};
  if(g.mode==='draw')o.dr={seq:g.dr.seq,t:g.dr.t};
  if(g.mode==='odd'&&(g.step==='answers'||REVEAL.has(g.step))){o.q=g.q;o.ans=g.ans}
  if(REVEAL.has(g.step))Object.assign(o,{imps:g.imps,word:g.word,iword:g.iword,q:g.q,iq:g.iq,loc:g.loc,cat:g.cat});
  if(g.step==='ocard')o.pr=Object.keys(g.rd||{});
  if(g.step==='ovote')o.pr=Object.keys(g.v.votes||{});
  return o}
-async function hostPres(){const g=S.game,o={v:1,code:ON.code,h:1,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk,ph:g?'game':'lobby',md:g?g.mode:null,ros:ON.ros.map(r=>[r.id,r.n,r.c,r.a]),g:null,
+async function hostPres(){const g=S.game,o={v:1,code:ON.code,h:1,cid:ON.cid,n:myName(),a:S.oa,pk:ON.pk,far:S.ofar?1:0,ph:g?'game':'lobby',md:g?g.mode:null,ros:ON.ros.map(r=>[r.id,r.n,r.c,r.a]),g:null,
   st:g&&g.mode==='draw'&&ON.myst.length?{r:g.rid,a:encSt(ON.myst)}:null};
  if(g){const p=proj(g);if(g.mode!=='tod'&&g.step==='ocard'){p.sec={};for(const id of g.pl){if(id===ON.cid)continue;const q=presOf(id);if(!q||!q.pk)continue;const k=g.rid+'|'+id+'|'+q.pk;if(!ON.secC[k])ON.secC[k]=await enc(q.pk,secretOf(g,id));p.sec[id]=ON.secC[k]}}o.g=p}
  return o}
@@ -2038,8 +2072,9 @@ async function hostProc(){const g=S.game;if(!g||!g.onl)return;const me=ON.cid;le
    else if(typeof c.id==='string'&&!c.id.startsWith('m.')&&item(c.id)&&c.id.startsWith(ty+'.')){const it=item(c.id);card={id:c.id,x:it.x,tm:it.tm,ty}}
    else{const x=cleanTxt(c.x,200);if(x)card={id:null,x,tm:Math.min(120,Math.max(0,c.tm|0))||null,ty}}
    if(card)return showCard(card)}}
-  if(g.step==='show'&&g.ans!==me){const q=presOf(g.ans);if(q&&q.tr&&q.tr.k===g.ck){if(q.tr.res==='d')return A.did();if(q.tr.res==='s'&&!g.forced)return A.skip()}}
+  if(g.step==='show'&&g.ans!==me){const q=presOf(g.ans);if(q&&q.tr&&q.tr.k===g.ck){if(q.tr.res==='d'){ON.trx=cleanTxt(q.tr.x,160);return A.did()}if(q.tr.res==='s'&&!g.forced)return A.skip()}}
   return}
+ {const c1=chatProc(g);if(clueProc(g)){save();return render()}if(c1){save();feedDraw()}}
  if(g.step==='ocard'){
   for(const id of g.pl){if(id===me||g.rd[id])continue;const q=presOf(id);if(!q||q.rd!==g.rid)continue;
    if(g.mode==='odd'){if(!q.oa||q.oa.r!==g.rid)continue;const a=await dec(q.pk,q.oa.x);if(S.game!==g||g.step!=='ocard')return;const s=cleanTxt(a&&a.t,60);if(!s)continue;g.ans[id]=s}
@@ -2057,9 +2092,9 @@ async function hostProc(){const g=S.game;if(!g||!g.onl)return;const me=ON.cid;le
  if(g.step==='last'&&g.lc&&g.lc.pick==null&&g.lc.who!==me){const q=presOf(g.lc.who);if(q&&q.lc&&q.lc.r===g.rid){const x=cleanTxt(q.lc.x,40);if(x)lcGuess(x)}}}
 function oStart(m){const md=MODES[m],ids=activeIds();if(ids.length<md.min)return toast(t('needP',md.min));
  ON.myst=[];ON.secC={};ON.srSeen={};
- if(m==='tod'){S.game={mode:'tod',step:'spin',pl:ids,rot:0,ans:null,ask:null,ty:null,card:null,skips:{},used:[],forced:false,f:{lv:S.lv.slice(),c:'all'},sug:[],own:false,tm:null,onl:{code:ON.code},osc:{},tk:0,ck:0,spinTo:null,lr:null,ros:ON.ros};save();return render('f')}
+ if(m==='tod'){S.game={mode:'tod',step:'spin',pl:ids,rot:0,ans:null,ask:null,ty:null,card:null,skips:{},used:[],forced:false,f:{lv:S.lv.slice(),c:'all'},sug:[],own:false,tm:null,onl:{code:ON.code},osc:{},tk:0,ck:0,spinTo:null,lr:null,ros:ON.ros,far:!!S.ofar};save();return render('f')}
  const st=setupOf(m);if(!st.g.length)return toast(t('pickCat'));
- S.game={mode:m,round:1,st:JSON.parse(JSON.stringify(st)),last:null,onl:{code:ON.code},osc:{},ros:ON.ros};newRound()}
+ S.game={mode:m,round:1,st:JSON.parse(JSON.stringify(st)),last:null,onl:{code:ON.code},osc:{},ros:ON.ros,far:!!S.ofar};newRound()}
 function advanceDraw(g){const d=g.dr;d.t++;if(d.t>=d.seq.length){g.step='discuss';g.tm=mkTm(g.st.tm,true)}save();render('f')}
 
 /* client side */
@@ -2070,18 +2105,19 @@ function cliApply(){const hp=hostPeer();
   if(!ON.hostSeen&&scr==='olobby'&&!S.game)render();return}
  clearTimeout(ON.goneT);ON.goneT=null;const first=!ON.hostSeen;ON.hostSeen=true;const q=hp.presence;ON.hpk=q.pk;
  const ros=(Array.isArray(q.ros)?q.ros:[]).slice(0,40).map(r=>({id:String(r[0]),n:cleanTxt(r[1],16)||'?',c:((r[2]|0)%COL.length+COL.length)%COL.length,a:((r[3]|0)%12+12)%12}));
- const rosCh=JSON.stringify(ros)!==JSON.stringify(ON.ros);ON.ros=ros;
+ const rosCh=JSON.stringify(ros)!==JSON.stringify(ON.ros)||ON.far!==!!q.far;ON.ros=ros;ON.far=!!q.far;
  const g=q.g&&typeof q.g==='object'?q.g:null;
  if(!g){if(S.game){S.game=null;ON.key='';scr='olobby';render('b');toast(t('oEnded'))}else if(scr==='olobby'&&(rosCh||first))render();return}
  if(!GS[g.step]){return}
  if(g.sec&&typeof g.sec[ON.cid]==='string'){const k=ON.code+':'+g.rid;if(!ON.mysec[k]){dec(ON.hpk,g.sec[ON.cid]).then(o=>{if(o&&typeof o==='object'){ON.mysec[k]=o;const sv=ss.get('sus.sec')||{};sv[k]=o;ss.set('sus.sec',sv);const f=$('#hc .fa small');if(f)f.textContent=t('holdS')}})}}
- const rest=Object.assign({},g);delete rest.tm;delete rest.pr;delete rest.sec;const k=JSON.stringify(rest);
+ const rest=Object.assign({},g);delete rest.tm;delete rest.pr;delete rest.sec;delete rest.chat;const k=JSON.stringify(rest);
  if(k!==ON.key){const old=S.game;ON.key=k;const m=mkMirror(g,old);
-  if(!old||old.rid!==m.rid){ON.vsel=null;if(m.mode!=='tod'){const sv=ss.get('sus.st');ON.myst=sv&&sv.r===m.rid&&Array.isArray(sv.a)?sv.a:[];setPres({rd:null,oa:null,vt:null,sk:null,sg:null,lc:null,dd:null,st:ON.myst.length?{r:m.rid,a:encSt(ON.myst)}:null})}}
+  if(!old||old.rid!==m.rid){ON.vsel=null;if(m.mode!=='tod'){const sv=ss.get('sus.st');ON.myst=sv&&sv.r===m.rid&&Array.isArray(sv.a)?sv.a:[];ON.chq=[];setPres({rd:null,oa:null,vt:null,sk:null,sg:null,lc:null,dd:null,cl:null,ch:null,st:ON.myst.length?{r:m.rid,a:encSt(ON.myst)}:null})}}
   if(m.mode==='tod'&&m.lr&&old&&(!old.lr||old.lr.k!==m.lr.k)){const p=P(m.lr.who);if(m.lr.res==='d'){toast(t('plus1',p.n));SFX.win();confetti([COL[p.c],'#fff6f8'],80)}else toast(t('skipped',p.n))}
   S.game=m;render(!old||old.step!==m.step||old.rid!==m.rid?'f':'')}
  else{const o=S.game;const pt=o.tm;o.tm=g.tm||null;o.pr=g.pr||[];
   if(o.tm&&pt&&o.tm.left!==pt.left){if(o.tm.left<=10&&o.tm.left>0)SFX.tick();if(o.tm.left===0&&pt.left>0){SFX.alarm();vib([200,100,200])}}
+  if(JSON.stringify(g.chat||[])!==JSON.stringify(o.chat||[])){o.chat=g.chat||[];feedDraw()}
   tmDraw();oProg()}}
 function mkMirror(g,old){const m=JSON.parse(JSON.stringify(g));delete m.sec;m.onl={code:ON.code};m.cli=true;m.pr=m.pr||[];
  if(m.mode!=='tod'){m.imps=m.imps||[];m.ans=m.ans||{};if(m.dr)m.dr.st=[];m.rd={};
@@ -2133,7 +2169,7 @@ SC.olobby=()=>{const host=ON.role==='h',hp=host?null:hostPeer(),ids=host?activeI
  const body=host?`<h3>${t('oPickMode')}</h3><div class="modes">${MORDER.map(m=>`<button class="mode ${m==='tod'?'wide':''} ${n<MODES[m].min?'lock':''}" data-a="oMode" data-v="${m}"><div class="art" style="background:${MODES[m].bg}">${ART[m]()}</div><div class="tx"><b>${mt(m,'n')}</b><small>${mt(m,'d')}</small><span class="mp">${t('minP',MODES[m].min)}</span></div></button>`).join('')}</div>`
   :`<div class="owait"><div class="dots"><i></i><i></i><i></i></div><p>${hp?t('oWaitStart',esc(cleanTxt(hp.presence.n,16))):t('oFinding')}</p></div>`;
  return `<div class="scr">${hdr(t('oRoom'),null,`<button class="ib" data-a="oLeaveAsk" aria-label="${t('oLeave')}">${IC.x}</button>`)}<div class="mn"><div class="ocode"><small>${t('oCode')}</small><b>${esc(ON.code)}</b><p>${t('oShare')}</p>${WEB?`<button class="btn olink" data-a="oLink">${IC.link}${t('oLink')}</button>`:''}</div>
- <h3>${t('oPlayers')} (${n})</h3><div class="oplist">${rows}</div>${body}</div></div>`};
+ <h3>${t('oPlayers')} (${n})</h3><div class="oplist">${rows}</div>${whereHTML(host,hp)}${body}</div></div>`};
 A.oAv=(v,el)=>{S.oa=((S.oa|0)+1)%12;save();if(el)el.innerHTML=av({c:1,a:S.oa})};
 function needName(){const n=$('#onm');if(n)S.oname=cleanTxt(n.value,16);if(!cleanTxt(S.oname,16)){toast(t('oNeedName'));if(n)n.focus();return true}save();return false}
 A.oHost=async()=>{if(needName()||!ON.room)return;await ensureKeys();
@@ -2210,7 +2246,7 @@ CA.setTy=v=>{const g=S.game;if(g.ans!==ON.cid||(v!=='t'&&v!=='d'))return;setPres
 CA.useCard=id=>{const g=S.game,it=item(id);if(!it||g.ask!==ON.cid)return;setPres({tc:{k:g.tk,id,x:it.x,tm:it.tm||0}});ON.tcSent=g.tk;render()};
 CA.ownShow=()=>{const g=S.game,x=cleanTxt(($('#ownx')||{}).value,200);if(!x)return toast(t('empty'));if(g.ask!==ON.cid)return;setPres({tc:{k:g.tk,x}});ON.tcSent=g.tk;render()};
 CA.sayIt=()=>{const g=S.game;if(g.ask!==ON.cid)return;setPres({tc:{k:g.tk,say:1}});ON.tcSent=g.tk;render()};
-CA.did=()=>{const g=S.game;if(g.ans!==ON.cid)return;setPres({tr:{k:g.ck,res:'d'}});ON.trSent=g.ck;render()};
+CA.did=()=>{const g=S.game;if(g.ans!==ON.cid)return;const x=didX(g);if(x===false)return;setPres({tr:{k:g.ck,res:'d',x}});ON.trSent=g.ck;render()};
 CA.skip=()=>{const g=S.game;if(g.ans!==ON.cid||g.forced)return;setPres({tr:{k:g.ck,res:'s'}});ON.trSent=g.ck;render()};
 CA.spin=()=>{const g=S.game;if(!g||g.step!=='spin')return;if(!g.pl.includes(ON.cid))return toast(t('oSpecS'));setPres({sr:++ON.sr});toast(t('oSpinReq'))};
 CA.spyKnow=()=>{const g=S.game,o=mySec(g);if(!o||!o.i)return toast(t('oNotSpy'));setPres({sk:g.rid});toast(t('oSent'))};
@@ -2221,10 +2257,63 @@ CA.pause=()=>sheet(`<h2>${t('pause')}</h2><div class="btns"><button class="btn p
 CA.sndT=()=>{S.snd=!S.snd;save();if(S.snd)SFX.tap();if($('#ov').classList.contains('on'))return CA.pause()};
 CA.quitAsk=()=>ask(t('oLeaveQ'),t('oLeaveS'),t('oLeave'),()=>{S.game=null;oReset();go('online','b')});
 CA.back=v=>v==='game'?CA.quitAsk():A.back(v);
-const CL_OK=new Set(['okY','okN','resume','board','fav','fLv','fCat','shuffle','ownT','resetUsed','oCard','oSel','oVote','oReady','oUndo','oDone','oLeaveAsk','oLink']);
+const CL_OK=new Set(['okY','okN','resume','board','fav','fLv','fCat','shuffle','ownT','resetUsed','oCard','oSel','oVote','oReady','oUndo','oDone','oLeaveAsk','oLink','oFar']);
 function onlDecor(html,g){if(ON.role!=='c')return html;
  if(ORDER_STEPS.has(g.step)||(g.step==='last'&&g.lc&&g.lc.pick!=null)||(g.step==='spin'&&g.ans))return html.replace('<div class="scr"','<div class="scr hostft"').replace(/<\/div>\s*$/,`<div class="ft ow"><p class="owt">${t('oWaitHost')}</p></div></div>`);
  return html}
+
+
+/* writing: near/far, clues and chat */
+const SKIPC=0,NOBODY={n:'?',c:0,a:0};
+function whereHTML(host,hp){const far=host?!!S.ofar:!!(hp&&hp.presence.far);
+ if(host)return `<h3>${t('oWhere')}</h3><div class="oseg"><button class="${far?'':'on'}" data-a="oFar" data-v="0" aria-pressed="${!far}"><b>${t('oNear')}</b><small>${t('oNearD')}</small></button><button class="${far?'on':''}" data-a="oFar" data-v="1" aria-pressed="${far}"><b>${t('oFar')}</b><small>${t('oFarD')}</small></button></div>`;
+ return hp?`<div class="ofari"><b>${t('oFarIs',far?t('oFar'):t('oNear'))}</b><small>${far?t('oFarD'):t('oNearD')}</small></div>`:''}
+A.oFar=v=>{if(ON.role!=='h'||S.game)return;S.ofar=v==='1';save();render()};
+function clueWriter(g){if(!g||!g.onl||!g.far||g.step!=='clue')return null;const cl=g.clues||{};return (g.order||g.pl).find(id=>cl[id]==null&&present(id))||null}
+const curWriter=g=>ON.role==='h'?clueWriter(g):(g.cw||null);
+const clForm=ph=>`<form class="typer" id="clf"><input id="clx" data-keep maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="btn v" type="submit">${t('send')}</button></form>`;
+function cluesHTML(g,ro){const cl=g.clues||{},cw=ro?null:curWriter(g),me=ON.cid,ids=g.order||g.pl;
+ if(ro&&!ids.some(id=>cl[id]))return '';
+ const rows=ids.filter(id=>!ro||cl[id]).map(id=>{const p=P(id)||NOBODY,x=cl[id];
+  const st=x===SKIPC?`<i>${t('skippedC')}</i>`:x?`<span>${esc(x)}</span>`:id===cw?`<i class="now">${t('writing')}</i>`:`<i>${g.far?t('waitT'):'—'}</i>`;
+  return `<div class="ocl${id===cw?' cur':''}">${av(p)}<b>${esc(p.n)}</b>${st}</div>`}).join('');
+ let inp='';
+ if(!ro&&g.step==='clue'&&g.pl.includes(me)){
+  if(g.far){if(cw===me)inp=`<p class="oyt">${t('yourTurnW')}</p>${clForm(t('yourClue'))}`;else if(!cw)inp=`<p class="mut c">${t('cluesDone')}</p>`}
+  else inp=clForm(t('yourClueOpt'))}
+ return `${ro?`<h3>${t('cluesT')}</h3>`:''}<div class="oclist">${rows}</div>${inp}`}
+function feedRows(g){const l=(g.chat||[]).slice(-30).reverse();if(!l.length)return `<p class="mut c">${t('chatEmpty')}</p>`;
+ return l.map(m=>{const p=P(m.p)||NOBODY;return `<div class="omsg">${av(p)}<div><b style="color:${COL[p.c]}">${esc(p.n)}</b><span>${esc(m.x)}</span></div></div>`}).join('')}
+function chatHTML(g){if(!g||!g.onl)return '';
+ const body=`<form class="typer" id="chf"><input id="chx" data-keep maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="${t('chatPh')}" aria-label="${t('chatPh')}"><button class="btn v" type="submit">${t('send')}</button></form><div class="ofeed" id="ofeed">${feedRows(g)}</div>`;
+ return g.far?`<div class="ochat"><h3>${t('chatT')}</h3>${body}</div>`:`<details class="ochat" id="chd"${ON.chOpen?' open':''}><summary>${IC.pen}${t('chatOpt')}</summary>${body}</details>`}
+function feedDraw(){const e=$('#ofeed');if(e&&S.game)e.innerHTML=feedRows(S.game)}
+function sendClue(x){const g=S.game;if(!g||g.step!=='clue'||!g.pl.includes(ON.cid))return;
+ if(ON.role==='h'){if(g.far&&clueWriter(g)!==ON.cid)return;(g.clues=g.clues||{})[ON.cid]=x;save();return render()}
+ if(g.far&&g.cw!==ON.cid)return;setPres({cl:{r:g.rid,x}});(g.clues=g.clues||{})[ON.cid]=x;if(g.far)g.cw=null;render()}
+function sendChat(x){const g=S.game;if(!g||!g.onl)return;
+ if(ON.role==='h'){g.chat=g.chat||[];g.chat.push({p:ON.cid,x,n:Date.now()});if(g.chat.length>40)g.chat=g.chat.slice(-40);save();return feedDraw()}
+ const n=Math.max(Date.now(),(ON.chn||0)+1);ON.chn=n;ON.chq=(ON.chq||[]).filter(m=>m[2]===g.rid).concat([[n,x,g.rid]]).slice(-3);
+ setPres({ch:{r:g.rid,m:ON.chq.map(m=>[m[0],m[1]])}})}
+function chatProc(g){let ch=false;g.chat=g.chat||[];g.chs=g.chs||{};
+ roomPeers().forEach(p=>{const q=p.presence;if(q.h||!q.ch||q.ch.r!==g.rid||!Array.isArray(q.ch.m)||!ON.ros.some(r=>r.id===q.cid))return;
+  q.ch.m.slice(-3).forEach(m=>{if(!Array.isArray(m))return;const n=+m[0]||0,x=cleanTxt(m[1],100);if(!x||n<=(g.chs[q.cid]||0))return;g.chs[q.cid]=n;g.chat.push({p:q.cid,x,n});ch=true})});
+ if(g.chat.length>40)g.chat=g.chat.slice(-40);return ch}
+function clueProc(g){if(g.step!=='clue')return false;g.clues=g.clues||{};let ch=false;
+ roomPeers().forEach(p=>{const q=p.presence;if(q.h||!q.cl||q.cl.r!==g.rid||!g.pl.includes(q.cid))return;const x=cleanTxt(q.cl.x,30);if(!x||g.clues[q.cid]===x)return;
+  if(g.far&&(g.clues[q.cid]!=null||clueWriter(g)!==q.cid))return;g.clues[q.cid]=x;ch=true});return ch}
+A.clSkip=()=>{const g=S.game;if(ON.role!=='h'||!g||g.step!=='clue')return;const cw=clueWriter(g);if(!cw)return;(g.clues=g.clues||{})[cw]=SKIPC;save();render()};
+function todAnsHTML(g){if(!g.onl||g.ans!==ON.cid||!g.card)return '';const T2=g.card.ty==='t';if(!T2&&!g.far)return '';
+ const ph=T2?(g.far?t('tAnsPh'):t('tAnsOpt')):t('dNotePh');return `<div class="ans tans"><input id="tax" data-keep maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="${ph}" aria-label="${ph}"></div>`}
+function didX(g){if(!g.onl)return '';
+ if(g.ans===ON.cid){const e=$('#tax'),x=cleanTxt(e?e.value:'',160);if(g.far&&g.card&&g.card.ty==='t'&&!x){toast(t('tAnsNeed'));if(e)e.focus();return false}return x}
+ const x=ON.trx||'';ON.trx=null;return x}
+function lrHTML(g){const l=g.lr;if(!g.onl||!l||!l.x)return '';const p=P(l.who)||NOBODY;
+ return `<div class="olr">${av(p)}<div><b>${t(l.ty==='t'?'ansT':'noteT',esc(p.n))}</b><span>“${esc(l.x)}”</span></div></div>`}
+app.addEventListener('submit',e=>{const f=e.target;if(!f||(f.id!=='clf'&&f.id!=='chf'))return;e.preventDefault();
+ const inp=f.querySelector('input'),x=cleanTxt(inp&&inp.value,f.id==='clf'?30:100);if(!x){toast(t('empty'));if(inp)inp.focus();return}inp.value='';
+ SFX.tap();if(f.id==='clf')sendClue(x);else{sendChat(x);inp.focus()}});
+app.addEventListener('toggle',e=>{if(e.target&&e.target.id==='chd')ON.chOpen=e.target.open},true);
 
 /* other phones replay the host's bottle spin */
 const _postSpin=POST.spin;
